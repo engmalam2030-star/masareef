@@ -1,4 +1,4 @@
-const VERSION = 'v2-2026-12-31';
+const VERSION = 'v3-2026-12-31';
 const CACHE = 'masareef-' + VERSION;
 const ASSETS = [
   './',
@@ -32,22 +32,33 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
+    // pages: network first, so a new version shows up on the next open; cache is the offline fallback
+    if (req.mode === 'navigate') {
+      try {
+        const res = await fetch(req);
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}));
+        }
+        return res;
+      } catch (err) {
+        const shell = await caches.match('./index.html', { ignoreSearch: true });
+        if (shell) return shell;
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
+    }
+
+    // everything else: cache first, then network
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;
     try {
       const res = await fetch(req);
       if (res && res.status === 200) {
         const copy = res.clone();
-        event.waitUntil(
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})
-        );
+        event.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}));
       }
       return res;
     } catch (err) {
-      if (req.mode === 'navigate') {
-        const shell = await caches.match('./index.html');
-        if (shell) return shell;
-      }
       return new Response('', { status: 504, statusText: 'offline' });
     }
   })());
