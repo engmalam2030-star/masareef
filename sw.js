@@ -1,4 +1,4 @@
-const VERSION = 'v3-2026-12-31';
+const VERSION = 'v4-2026-12-31';
 const CACHE = 'masareef-' + VERSION;
 const ASSETS = [
   './',
