@@ -88,9 +88,9 @@
     width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
     font-size:18px; background:#f1f5f9; flex:none;
   }
-  .row .mid{flex:1; min-width:0}
-  .row .t1{font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .row .t2{font-size:12px; color:var(--muted); margin-top:1px}
+  .row .mid{flex:1; min-width:0; display:block}
+  .row .t1{display:block; font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .row .t2{display:block; font-size:12px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .row .amt{font-size:15.5px; font-weight:900; font-variant-numeric:tabular-nums; flex:none}
   .amt.in{color:var(--green)}
   .amt.out{color:#b91c1c}
@@ -193,7 +193,7 @@
 
 <script>
 'use strict';
-var VERSION = 'v1-2026-12-31';
+var VERSION = 'v2-2026-12-31';
 var KEY = 'masareef.v1';
 var CATS = [
   {id:'food',      name:'أكل',      emoji:'🍞', color:'#f59e0b'},
