@@ -131,6 +131,7 @@
   .cat.on{border-color:var(--teal); background:var(--teal-soft); color:#0b5d56}
   .primary{width:100%; padding:15px; border-radius:16px; background:var(--teal); color:#fff; font-size:16.5px; font-weight:800; margin-top:4px}
   .danger{width:100%; padding:13px; border-radius:16px; background:#fef2f2; color:#b91c1c; font-size:15px; font-weight:800; margin-top:9px}
+  .danger.armed{background:#dc2626; color:#fff}
   .hint{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
   .err{color:var(--red); font-size:13px; font-weight:700; text-align:center; margin-top:8px; min-height:0}
 </style>
@@ -193,7 +194,7 @@
 
 <script>
 'use strict';
-var VERSION = 'v3-2026-12-31';
+var VERSION = 'v4-2026-12-31';
 var KEY = 'masareef.v1';
 var CATS = [
   {id:'food',      name:'أكل',      emoji:'🍞', color:'#f59e0b'},
@@ -421,6 +422,7 @@ function openSheet(type, item){
   catWrap.style.display = type === 'in' ? 'none' : 'grid';
   buildCats();
   delBtn.hidden = !item;
+  disarmDel();
   sheet.hidden = false;
   document.body.style.overflow = 'hidden';
   setTimeout(function(){ try{ amountEl.focus(); }catch(e){} }, 120);
@@ -482,8 +484,25 @@ document.getElementById('addExpense').addEventListener('click', function(){ open
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
 document.getElementById('sheetBack').addEventListener('click', closeSheet);
 document.getElementById('save').addEventListener('click', saveEntry);
+var delArmed = false, delTimer = null;
+function disarmDel(){
+  delArmed = false;
+  clearTimeout(delTimer);
+  delBtn.classList.remove('armed');
+  delBtn.textContent = 'امسح الحركة';
+}
 delBtn.addEventListener('click', function(){
-  if(confirm('تمسح الحركة دي؟')) deleteEntry();
+  if(!editing) return;
+  if(!delArmed){
+    delArmed = true;
+    delBtn.classList.add('armed');
+    delBtn.textContent = 'متأكد؟ اضغط تاني للمسح';
+    clearTimeout(delTimer);
+    delTimer = setTimeout(disarmDel, 4000);
+    return;
+  }
+  clearTimeout(delTimer);
+  deleteEntry();
 });
 amountEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); saveEntry(); } });
 noteEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); saveEntry(); } });
