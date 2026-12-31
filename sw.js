@@ -1,4 +1,4 @@
-const VERSION = 'v5-2026-12-31';
+const VERSION = 'v6-2026-12-31';
 const CACHE = 'masareef-' + VERSION;
 const ASSETS = [
   './',
@@ -38,7 +38,8 @@ self.addEventListener('fetch', event => {
     // the page itself: network first, so a new version shows up on the next open; cache is the offline fallback
     if (isDoc) {
       try {
-        const res = await fetch(req);
+        // skip the browser's HTTP cache so a bumped version is visible on this very open
+        const res = await fetch(req, { cache: 'no-store' });
         if (res && res.status === 200) {
           const copy = res.clone();
           event.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}));
