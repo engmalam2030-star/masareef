@@ -1,4 +1,4 @@
-const VERSION = 'v4-2026-12-31';
+const VERSION = 'v5-2026-12-31';
 const CACHE = 'masareef-' + VERSION;
 const ASSETS = [
   './',
@@ -12,7 +12,8 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      // cache:'reload' so a new version never installs stale bytes from the CDN
+      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -31,9 +32,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+
   event.respondWith((async () => {
-    // pages: network first, so a new version shows up on the next open; cache is the offline fallback
-    if (req.mode === 'navigate') {
+    // the page itself: network first, so a new version shows up on the next open; cache is the offline fallback
+    if (isDoc) {
       try {
         const res = await fetch(req);
         if (res && res.status === 200) {
@@ -42,7 +45,8 @@ self.addEventListener('fetch', event => {
         }
         return res;
       } catch (err) {
-        const shell = await caches.match('./index.html', { ignoreSearch: true });
+        const shell = (await caches.match('./index.html', { ignoreSearch: true })) ||
+                      (await caches.match('./', { ignoreSearch: true }));
         if (shell) return shell;
         return new Response('', { status: 504, statusText: 'offline' });
       }
